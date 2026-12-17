@@ -1,0 +1,28 @@
+name: CI
+
+"on":
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bash syntax
+        run: bash -n record-window-gif.sh
+      - name: ShellCheck
+        run: shellcheck record-window-gif.sh
+      - name: Offline tests
+        run: python3 -B -m unittest discover -s tests -v

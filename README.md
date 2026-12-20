@@ -1,4 +1,4 @@
-# Record Window GIF
+# record-window-gif
 
 Record an X11 window, a selected rectangle, or the root window as an animated GIF. The command shows the capture mode, coordinates, and countdown in the terminal before it starts.
 

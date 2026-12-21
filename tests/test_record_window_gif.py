@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exercise argument handling and file publication without an X server."""
 
+import ast
 import errno
-import json
 import os
 import pty
 import select
@@ -17,18 +17,20 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "record-window-gif.sh"
 
+# Each recording starts several mock processes. Keep their startup cheap even
+# on busy runners so the timeouts still catch a stalled recorder.
 MOCK = """
-import json
 import os
-from pathlib import Path
-import signal
 import sys
-import time
 
-name = Path(sys.argv[0]).name
+def write_output(data):
+    with open(sys.argv[-1], "wb") as output:
+        output.write(data)
+
+name = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
 with open(os.environ["CALLS"], "a", encoding="utf-8") as log:
-    log.write(json.dumps([name, *args]) + "\\n")
+    log.write(repr([name, *args]) + "\\n")
 
 if name == "ffmpeg":
     if "-devices" in args:
@@ -41,16 +43,18 @@ if name == "ffmpeg":
             sys.exit(19)
         if os.environ.get("CAPTURE_EMPTY") == "1":
             sys.exit(0)
-        Path(args[-1]).write_bytes(b"mock capture")
+        write_output(b"mock capture")
         if os.environ.get("WAIT_FOR_STOP") == "1":
+            import signal
+            import time
             signal.signal(signal.SIGTERM, lambda *_: sys.exit(255))
             print("mock capture ready", flush=True)
             while True:
                 time.sleep(0.05)
     elif "-vf" in args:
-        Path(args[-1]).write_bytes(b"mock palette")
+        write_output(b"mock palette")
     elif "-lavfi" in args:
-        Path(args[-1]).write_bytes(b"mock gif")
+        write_output(b"mock gif")
         if os.environ.get("ENCODE_FAIL") == "1":
             sys.exit(20)
     else:
@@ -65,7 +69,7 @@ elif name == "slop":
         sys.exit(7)
     print(os.environ.get("GEOMETRY", "10 12 320 240"))
 elif name == "gifsicle":
-    Path(args[-1]).write_bytes(b"optimized gif")
+    write_output(b"optimized gif")
     if os.environ.get("OPTIMIZE_FAIL") == "1":
         sys.exit(21)
 elif name == "nix":
@@ -80,7 +84,7 @@ class RecorderTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.calls = self.root / "calls.jsonl"
+        self.calls = self.root / "calls.log"
         self.env = {
             "PATH": str(self.bin),
             "DISPLAY": ":test",
@@ -94,7 +98,7 @@ class RecorderTest(unittest.TestCase):
             (self.bin / name).symlink_to(executable)
         for name in ("ffmpeg", "xwininfo", "slop", "gifsicle", "nix"):
             path = self.bin / name
-            path.write_text(f"#!{sys.executable}\n" + MOCK, encoding="utf-8")
+            path.write_text(f"#!{sys.executable} -S\n" + MOCK, encoding="utf-8")
             path.chmod(0o755)
 
     def run_script(self, *args, **env):
@@ -113,7 +117,7 @@ class RecorderTest(unittest.TestCase):
     def trace(self):
         if not self.calls.exists():
             return []
-        return [json.loads(line) for line in self.calls.read_text().splitlines()]
+        return [ast.literal_eval(line) for line in self.calls.read_text().splitlines()]
 
     def assert_clean(self):
         self.assertEqual(list(self.root.glob("*record-window-gif.*")), [])

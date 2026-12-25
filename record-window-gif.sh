@@ -239,12 +239,12 @@ select_geometry() {
         frame_arg=(-frame)
       fi
       info="$(LC_ALL=C xwininfo "${frame_arg[@]}")" || return
-      left="$(awk -F': *' '/Absolute upper-left X:/ {print $2; exit}' <<<"$info")"
-      top="$(awk -F': *' '/Absolute upper-left Y:/ {print $2; exit}' <<<"$info")"
+      left="$(awk -F': *' '/^[[:space:]]*Absolute upper-left X:/ {print $2; exit}' <<<"$info")"
+      top="$(awk -F': *' '/^[[:space:]]*Absolute upper-left Y:/ {print $2; exit}' <<<"$info")"
       ;;
   esac
-  width="$(awk -F': *' '/Width:/ {print $2; exit}' <<<"$info")"
-  height="$(awk -F': *' '/Height:/ {print $2; exit}' <<<"$info")"
+  width="$(awk -F': *' '/^[[:space:]]*Width:/ {print $2; exit}' <<<"$info")"
+  height="$(awk -F': *' '/^[[:space:]]*Height:/ {print $2; exit}' <<<"$info")"
   printf '%s %s %s %s\n' "$left" "$top" "$width" "$height"
 }
 
@@ -270,6 +270,11 @@ cleanup() {
   if [[ -n ${output_tmpdir:-} ]]; then rm -rf -- "$output_tmpdir"; fi
 }
 
+# Cleanup must only act on resources acquired by this invocation.
+tmpdir=
+output_tmpdir=
+ffmpeg_pid=
+progress_pid=
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM

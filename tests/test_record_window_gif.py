@@ -60,6 +60,7 @@ if name == "ffmpeg":
     else:
         sys.exit(99)
 elif name == "xwininfo":
+    print('xwininfo: Window id: 0x123 "Width: 640 Height: 480"')
     print("  Absolute upper-left X:  -20")
     print("  Absolute upper-left Y:  30")
     print("  Width: 640")
@@ -211,6 +212,18 @@ class RecorderTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn(message, result.stderr)
         self.assertFalse(any("x11grab" in args for args in self.trace()))
+        self.assert_clean()
+
+    def test_failed_mktemp_preserves_inherited_directory(self):
+        unrelated = self.root / "unrelated"
+        unrelated.mkdir()
+        result = self.run_script(
+            "--duration", "1", "--delay", "0", "--rectangle",
+            TMPDIR=str(self.root / "missing"), output_tmpdir=str(unrelated),
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("mktemp", result.stderr)
+        self.assertTrue(unrelated.is_dir())
         self.assert_clean()
 
     def test_capture_encode_or_optimize_failure_preserves_output(self):

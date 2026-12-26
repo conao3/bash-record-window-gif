@@ -1,0 +1,61 @@
+{
+  "base": "5456a783f97ea56c274a7eec4f4226d073d91b0b",
+  "environment": "Codex Cloud VM, Bash 5.2.37, Python 3.12.14",
+  "command": "python3 -B -m unittest discover -s tests -v",
+  "clock": "perf_counter_ns around subprocess.run including startup",
+  "runs": [
+    {
+      "wall_ms": 1989.918815,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 1692.66464,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 1977.759983,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2028.018142,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2029.17974,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2068.766356,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2273.320121,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2013.489682,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 1947.364682,
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "wall_ms": 2052.376842,
+      "exit_code": 0,
+      "tests": 15
+    }
+  ],
+  "median_ms": 2020.753912,
+  "mean_ms": 2007.2859003,
+  "failed_runs": 0
+}

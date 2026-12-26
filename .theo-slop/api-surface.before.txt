@@ -1,0 +1,25 @@
+Usage:
+  record-window-gif.sh [options]
+
+Options:
+  -o, --output PATH       Output GIF path (default: screencast.gif)
+      --fps N             Capture FPS (default: 24)
+      --duration SEC      Capture duration in seconds
+      --delay SEC         Countdown in whole seconds, 0–3600 (default: 5)
+      --speed N           GIF playback speed multiplier (default: 1.2)
+      --scale WIDTH       Resize GIF to WIDTH pixels while preserving aspect ratio
+      --window            Select and record a window (default)
+      --rectangle         Select and record a rectangle
+      --root              Record the whole root window
+      --no-frame          Exclude the window manager frame when selecting a window
+      --hide-cursor       Do not record the mouse cursor
+      --optimize          Optimize GIF with gifsicle after encoding
+  -h, --help              Show this help
+
+Notes:
+  - This script requires X11. Missing capture tools are supplied by an ad-hoc
+    nix shell when Nix is available.
+  - Press q in the terminal to stop recording. Without --duration, a terminal
+    is required so the recording can be stopped.
+  - The output must be a .gif file in an existing directory. A successful
+    recording replaces an existing file; a failed one leaves it untouched.

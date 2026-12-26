@@ -1,0 +1,28 @@
+{
+  "base": "5456a783f97ea56c274a7eec4f4226d073d91b0b",
+  "stage": "1, audit only",
+  "full_review": ["record-window-gif.sh", "tests/test_record_window_gif.py"],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "bug",
+      "location": "record-window-gif.sh:207-211,301-303,310-311",
+      "evidence": "Without a controlling terminal, inherited terminal_fd=77 survives the failed open. A timed mock recording exits 1 at the watcher redirection with Bad file descriptor."
+    },
+    {
+      "id": "F2",
+      "category": "duplicate assertion",
+      "location": "tests/test_record_window_gif.py:123-125",
+      "evidence": "Path.glob includes hidden entries. The first pattern covers every name matched by the second on a stable directory."
+    },
+    {
+      "id": "F3",
+      "category": "duplicated parsing logic",
+      "location": "record-window-gif.sh:242-248",
+      "evidence": "Four separate awk invocations parse the same window report with the same field separator and first-match rule. Root mode shares the two dimension lookups."
+    }
+  ],
+  "no_findings": ["unfailable test cases", "redundant wrappers", "comments repeating code", "dead legacy paths", "slow fixed sleeps"],
+  "excluded": "tests/test_record_window_gif.py:52-53 keeps the mock capture alive until SIGTERM.",
+  "performance": "10wh.md"
+}

@@ -122,7 +122,6 @@ class RecorderTest(unittest.TestCase):
 
     def assert_clean(self):
         self.assertEqual(list(self.root.glob("*record-window-gif.*")), [])
-        self.assertEqual(list(self.root.glob(".record-window-gif.*")), [])
 
     def test_help_needs_no_display_or_tools(self):
         result = self.run_script("--help", DISPLAY="")
@@ -161,6 +160,7 @@ class RecorderTest(unittest.TestCase):
         result = self.run_script(
             "--duration", "0.5", "--delay", "0000", "--fps", "12.5",
             "--speed", "2", "--scale", "160", "--hide-cursor",
+            terminal_fd="77",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.trace()
@@ -173,6 +173,7 @@ class RecorderTest(unittest.TestCase):
         self.assertEqual(capture[capture.index("-draw_mouse") + 1], "0")
         self.assertTrue(any("scale=160:" in arg for args in calls for arg in args))
         self.assertNotIn("starts in", result.stderr)
+        self.assertNotIn("press q", result.stderr)
         self.assertEqual((self.root / "screencast.gif").read_bytes(), b"mock gif")
         self.assert_clean()
 

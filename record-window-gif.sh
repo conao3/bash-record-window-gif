@@ -81,7 +81,7 @@ recording_progress_logger() {
 keyboard_stop_watcher() {
   local capture_pid="$1" stop_request_path="$2" key status
   while kill -0 "$capture_pid" 2>/dev/null; do
-    if IFS= read -r -s -n 1 -t 1 key; then
+    if IFS= read -r -s -n 1 -t 0.05 key; then
       case "$key" in
         q|Q)
           log "stop requested by user"
@@ -204,6 +204,7 @@ check_output_path
 [[ -n ${DISPLAY:-} ]] || fail "DISPLAY must be set to an X11 display"
 
 # Open the terminal once. Background children do not reliably have usable stdin.
+terminal_fd=""
 if { exec {terminal_fd}</dev/tty; } 2>/dev/null; then
   :
 elif [[ -z $duration ]]; then

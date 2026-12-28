@@ -1,31 +1,49 @@
 # record-window-gif
 
-Record an X11 window, a selected rectangle, or the root window as an animated GIF. The command shows the capture mode, coordinates, and countdown in the terminal before it starts.
+[screencast.gif]
 
-```sh
-./record-window-gif.sh --help
-./record-window-gif.sh --duration 3 --fps 12 --delay 2 --output "demo clip.gif"
-./record-window-gif.sh --rectangle --duration 2 --scale 480 --optimize
+Capturing a clean animated GIF of an X11 window or screen region usually means chaining `xwininfo`, `slop`, FFmpeg palette filters, and `gifsicle` by hand. `record-window-gif.sh` wraps that pipeline into a single Bash script with automatic Nix fallbacks for missing tools.
+
+## Quick Start
+
+Clone the repository and record a clicked X11 window:
+
+```bash
+git clone https://github.com/conao3/bash-record-window-gif.git
+cd bash-record-window-gif
+./record-window-gif.sh --output demo.gif
 ```
 
-The default mode prompts you to click a window, includes its frame and mouse pointer, and writes `screencast.gif`. Use `--no-frame` or `--hide-cursor` if you don't want either. `--delay` accepts 0–3600 whole seconds and defaults to 5. Press `q` in the controlling terminal to stop and encode; without a controlling terminal, specify `--duration`.
+Press `q` in the terminal to stop recording early and finish encoding the GIF.
 
-The output must have a `.gif` suffix and an existing writable parent directory. A successful capture replaces a regular file at that path. A failed capture, encode, or optimization leaves any existing file untouched.
+Record a dragged screen rectangle (via `slop`) for 5 seconds at 15 FPS:
 
-## Dependencies
+```bash
+./record-window-gif.sh --rectangle --duration 5 --fps 15 --output clip.gif
+```
 
-- Linux with Bash, GNU coreutils, grep, and X11 (with `DISPLAY` set).
-- FFmpeg with `x11grab`. Window/root mode also uses `xwininfo` and `awk`; rectangle mode uses `slop` instead.
-- `gifsicle` only with `--optimize`.
+## Options
 
-If selected capture tools are missing or FFmpeg lacks `x11grab`, the script tries an ad-hoc Nix shell when `nix` is available. Cold Nix setups may need to download packages.
+- `--rectangle`: drag a custom region with `slop` to record.
+- `--duration SECONDS`: stop automatically after the given duration.
+- `--fps N`: capture frame rate.
+- `--delay SECONDS`: countdown delay before capture begins.
+- `--output PATH`: destination `.gif` file path.
+- `--scale WIDTH`: resize output width while preserving aspect ratio.
+- `--optimize`: run `gifsicle` optimization on the encoded GIF.
+- `--no-frame`: exclude window manager decorations when capturing a window.
+- `--hide-cursor`: omit the mouse pointer from the recording.
 
-## Checks
+Records via FFmpeg `x11grab` and can target a single window, a selected rectangle, or the root window.
 
-```sh
+## Testing
+
+```bash
 bash -n record-window-gif.sh
 shellcheck record-window-gif.sh
 python3 -B -m unittest discover -s tests -v
 ```
 
-Tests substitute local fake capture and optimization tools. They do not need a display, credentials, or a running recording session.
+## License
+
+Licensed under the [Apache-2.0 License](LICENSE). Copyright (c) conao3.

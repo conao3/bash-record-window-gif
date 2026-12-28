@@ -1,6 +1,6 @@
 # record-window-gif
 
-[screencast.gif]
+![Screencast](screencast.gif)
 
 Capturing a clean animated GIF of an X11 window or screen region usually means chaining `xwininfo`, `slop`, FFmpeg palette filters, and `gifsicle` by hand. `record-window-gif.sh` wraps that pipeline into a single Bash script with automatic Nix fallbacks for missing tools.
 
